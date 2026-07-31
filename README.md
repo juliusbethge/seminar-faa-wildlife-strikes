@@ -102,7 +102,7 @@ make -C report pdf
 
 The generated report is written to `report/build/main.pdf`. Notebook figures are
 referenced directly from `outputs/figures`, so the report must be built within the
-repository. See [`report/README.md`](report/README.md) for additional build targets.
+repository.
 
 Every push to `main` builds and publishes the current PDF through GitHub Pages.
 Pull requests compile the report without replacing the published version.
