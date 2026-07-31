@@ -1,122 +1,121 @@
-# Species hazard prediction for airport wildlife management
+# From Species Rankings to Scenario Risk
 
-Given that a wildlife strike has occurred, how does the probability of aircraft damage
-depend on the species and on the circumstances of the encounter? And how much of the
-apparent relationship is an artifact of how strikes get reported?
+**Seminar project on predicting aircraft damage from FAA wildlife-strike reports**
 
-The analysis is built on the FAA National Wildlife Strike Database. It is applied ex
-ante, so a wildlife manager can describe a situation from a field survey and read a
-damage probability back, rather than waiting for a strike to be recorded.
+[Read the latest report](https://juliusbethge.github.io/seminar-faa-wildlife-strikes/report.pdf) ·
+[View build status](https://github.com/juliusbethge/seminar-faa-wildlife-strikes/actions/workflows/publish-report-pdf.yml)
 
-This repository holds the notebooks, the shared modelling code and the LaTeX source of
-the report.
+[![Report build](https://github.com/juliusbethge/seminar-faa-wildlife-strikes/actions/workflows/publish-report-pdf.yml/badge.svg)](https://github.com/juliusbethge/seminar-faa-wildlife-strikes/actions/workflows/publish-report-pdf.yml)
 
-## Setup
+This repository contains the analysis and LaTeX report for a study of reported
+aircraft damage in the FAA National Wildlife Strike Database. It tests whether
+animal, aircraft, and encounter characteristics can improve later-period risk
+prioritization beyond a historical species damage rate benchmark.
 
-Python 3.11.3.
+## Key findings
+
+- The analytical population contains 128,422 reported strikes from 2010 to 2025.
+  Models were developed on 2010–2023 and tested on 23,038 records from 2024–2025.
+- Histogram gradient boosting achieved a test PR-AUC of 0.462, compared with 0.360
+  for the species damage rate benchmark.
+- Animal size and species group supplied most predictive information, while
+  aircraft and encounter characteristics added contextual resolution.
+- At a 5% capacity threshold, selected scenarios contained 45.2% of damaging test
+  strikes with 52.7% precision.
+
+![Held-out performance of the frozen models](outputs/figures/07_test_performance.png)
+
+*The conditional models improve held-out precision-recall performance beyond the
+species damage rate benchmark.*
+
+## Reproduce the analysis
+
+The project uses Python 3.11.3. Create a local environment and install the pinned
+dependencies:
 
 ```sh
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-## Data
-
-The raw data is not in version control. Download the archive and place it at
+Download the FAA database archive and place it at
 `data/raw/download/database_excel.zip`:
 
 <https://wildlife.faa.gov/assets/database_excel.zip>
 
-The FAA updates the database continuously, so a download taken on another day will not
-match. The results here were built on the archive with this SHA-256, which the first
-notebook prints so the run can be checked:
+The FAA updates the database continuously. The reported results use the archive
+with this SHA-256 checksum:
 
 ```text
 6f6b48ed96a3a690f2f7911187172c6900daf3243cd60a4f464c5bd9de5ec817
 ```
 
-Everything under `data/` is rebuilt from that one file by the first two notebooks.
-
-## Running the analysis
+Run the usual analysis pipeline with:
 
 ```sh
-.venv/bin/python run_notebooks.py            # 03 to 08, the usual case
-.venv/bin/python run_notebooks.py --all      # including 01 and 02, slow
-.venv/bin/python run_notebooks.py 06 07 08   # a subset, by prefix
-.venv/bin/python run_notebooks.py --check    # execute without saving outputs
+.venv/bin/python run_notebooks.py
 ```
 
-Each notebook runs in a fresh kernel, which is what makes this different from clicking
-through them by hand: a cell that only works because of a variable left behind by an
-earlier notebook fails here rather than in front of a marker. Outputs are written back
-into the `.ipynb` files unless `--check` is passed.
+| Command                                      | Purpose                                  |
+| -------------------------------------------- | ---------------------------------------- |
+| `.venv/bin/python run_notebooks.py`          | Run notebooks 03–08                      |
+| `.venv/bin/python run_notebooks.py --all`    | Rebuild the data and run notebooks 01–08 |
+| `.venv/bin/python run_notebooks.py 06 07 08` | Run selected notebooks by prefix         |
+| `.venv/bin/python run_notebooks.py --check`  | Execute without saving notebook outputs  |
 
-`01` and `02` are skipped by default. They rebuild the Parquet files from the raw
-archive, which is slow. Neither changes unless its own code does.
+Each notebook runs in a fresh kernel. This prevents hidden state from an earlier
+interactive session from affecting the results. Notebooks 01 and 02 are skipped by
+default because they rebuild the Parquet datasets from the raw archive.
 
-The notebooks can also be run by hand in a Jupyter session. They expect the working
-directory to be `notebooks/`, so `import modelling` and the relative data paths resolve
-without any path handling.
+The notebooks can also be run manually with the working directory set to
+`notebooks/`.
 
-## The pipeline
+## Analysis pipeline
 
-The order below is the dependency order rather than alphabetical chance.
+The notebooks follow this dependency order:
 
-| Notebook | What it does |
-| --- | --- |
-| `01_data_preparation` | Converts the FAA workbook into a type-stable Parquet table |
-| `02_audit_and_population` | Audits the raw file, then selects the modelling population |
-| `03_exploratory_analysis` | Species hazard, feature availability, reporting artifacts |
-| `04_features_and_split` | Feature construction, then the chronological train and test split |
-| `05a_baselines` | The validation protocol, the primary metric and the benchmark |
-| `05b_linear_models` | Least squares, logistic regression and the three penalties |
-| `05c_tree_ensembles` | Single tree, random forest and gradient boosting |
-| `05d_neural_network` | A network run for completeness of the comparison |
-| `05e_class_imbalance` | Class weighting and resampling, measured rather than assumed |
-| `06_model_selection` | Applies a selection rule fixed in advance, then freezes two models |
-| `07_final_evaluation` | Opens the held out period for the first time |
-| `08_decision_support` | Operating points, described situations and what the model does not license |
+| Notebook                  | Purpose                                                            |
+| ------------------------- | ------------------------------------------------------------------ |
+| `01_data_preparation`     | Convert the FAA workbook to a type-stable Parquet table            |
+| `02_audit_and_population` | Audit the source and define the analytical population              |
+| `03_exploratory_analysis` | Examine species hazard, reporting patterns, and candidate features |
+| `04_features_and_split`   | Construct predictors and create the chronological split            |
+| `05a_baselines`           | Define validation, metrics, and benchmarks                         |
+| `05b_linear_models`       | Evaluate linear and penalized logistic models                      |
+| `05c_tree_ensembles`      | Evaluate trees, random forests, and gradient boosting              |
+| `05d_neural_network`      | Complete the model-family comparison with a neural network         |
+| `05e_class_imbalance`     | Test class weighting and resampling                                |
+| `06_model_selection`      | Apply the selection rule and freeze the final models               |
+| `07_final_evaluation`     | Evaluate the frozen models on 2024–2025                            |
+| `08_decision_support`     | Examine capacity thresholds and representative scenarios           |
 
-Two modules sit beside the notebooks. `modelling.py` holds the validation harness, so
-every model is scored on the same folds with the same metrics rather than on protocols
-that drifted apart per notebook. `plotstyle.py` holds the palette and the matplotlib
-defaults, so the figures read as one set.
+Shared code in `notebooks/modelling.py` keeps validation and metrics consistent
+across model families. `notebooks/plotstyle.py` provides common figure styling.
 
-The population covers 2010 to 2025, with 2010 to 2023 for training and 2024 to 2025 held
-out. The split is on whole calendar years because the seasonal swing in damage rate is
-larger than the swing across years.
+## Build the report
 
-## Outputs
-
-| Path | Contents |
-| --- | --- |
-| `outputs/*_cv_*.csv` | Per fold scores, one file per notebook that fits models |
-| `outputs/06_final_model.joblib` | The selected model and the interpretable reference, both frozen |
-| `outputs/06_selection.csv` | The selection decision |
-| `outputs/07_*.csv` | Held out results and the species hazard ranking |
-| `outputs/08_*.csv` | Operating points, scored situations and feature roles |
-| `outputs/figures/` | Figures as PNG at 300 dpi |
-
-## Layout
-
-```text
-faa-wildlife-strikes/
-├── data/              # not in version control, rebuilt from the FAA archive
-│   ├── raw/           # the download and a Parquet copy of it
-│   └── derived/       # population, train and test tables
-├── notebooks/         # the analysis, plus modelling.py and plotstyle.py
-├── outputs/           # fold scores, the frozen models, figures
-├── report/            # LaTeX source, see report/README.md
-├── requirements.txt
-└── run_notebooks.py
-```
-
-## Report
-
-The report is a self-contained LaTeX project that builds independently of the notebooks.
+The report requires a TeX distribution with pdfLaTeX, Biber, and `latexmk`.
 
 ```sh
 make -C report pdf
 ```
 
-See [`report/README.md`](report/README.md) for the other build targets.
+The generated report is written to `report/build/main.pdf`. Notebook figures are
+referenced directly from `outputs/figures`, so the report must be built within the
+repository. See [`report/README.md`](report/README.md) for additional build targets.
+
+Every push to `main` builds and publishes the current PDF through GitHub Pages.
+Pull requests compile the report without replacing the published version.
+
+## Repository layout
+
+```text
+.
+├── .github/workflows/ # Automated report build and publication
+├── data/              # Local raw and derived data; not version controlled
+├── notebooks/         # Analysis pipeline and shared modelling code
+├── outputs/           # Scores, frozen models, decision tables, and figures
+├── report/            # LaTeX source and report-specific assets
+├── requirements.txt   # Pinned Python dependencies
+└── run_notebooks.py   # Reproducible notebook runner
+```
