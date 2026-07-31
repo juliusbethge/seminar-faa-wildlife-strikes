@@ -1,7 +1,3 @@
-
-# Scratch work is not part of the deliverable
-scratch/
-
 # Local Python environment
 .venv/
 
@@ -11,10 +7,6 @@ __pycache__/
 
 # macOS folder metadata
 .DS_Store
-
-# Assistant instructions, not part of the deliverable
-CLAUDE.md
-AGENTS.md
 
 # Data should not be uploaded to GitHub
 data/
