@@ -1,0 +1,34 @@
+,importance,role,why
+SIZE,0.31840839583523056,consequence,"a property of the species, not a separate lever"
+SPECIES_GROUP,0.11232003011062877,actionable,which species use the airfield can be changed
+AC_MASS,0.054604548009800094,context,"fleet mix, outside the manager's control"
+HEIGHT,0.025907757376839258,plannable,the altitude band that matters for dispersal
+SPEED,0.022229847002931645,context,"set by the operation, not by wildlife management"
+PHASE_OF_FLIGHT,0.01908110333179397,plannable,says where along the flight path effort belongs
+DISTANCE,0.01826701212734244,plannable,how far from the airfield to manage habitat
+TYPE_ENG,0.010041183937742582,context,fleet mix
+TIME_OF_DAY,0.00334070297574971,plannable,when to schedule patrols
+WARNED,0.003102387517751215,confounded,"warning and severity are entangled, see below"
+STATE,0.00300974362237848,context,"location, a stand-in for regional wildlife communities"
+FAAREGION,0.0016656154103767862,context,location
+SKY,0.001241712271633799,context,weather
+PRECIP_SNOW,0.00016554311207238602,context,weather
+NUM_ENGS,0.0001479068999223565,context,fleet mix
+MISSING_PHASE_OF_FLIGHT,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_FAAREGION,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_STATE,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_TYPE_ENG,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_AC_CLASS,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_WARNED,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_SKY,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_TIME_OF_DAY,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_SPEED,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_NUM_ENGS,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_AC_MASS,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_DISTANCE,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_HEIGHT,0.0,reporting artifact,"a property of the report, not of the situation"
+MISSING_PRECIPITATION,0.0,reporting artifact,"a property of the report, not of the situation"
+PRECIP_RAIN,-2.6607341061524183e-07,context,weather
+PRECIP_FOG,-4.1923965779455674e-05,context,weather
+AC_CLASS,-0.0009088476491730613,context,fleet mix
+INCIDENT_MONTH,-0.0025425219468376394,plannable,when to schedule seasonal effort

@@ -1,0 +1,62 @@
+\section{Data}\label{data}
+
+\subsection{Source and unit of analysis}\label{source-and-unit-of-analysis}
+
+The analysis uses the FAA National Wildlife Strike Database \autocite{faaDatabase}. The latest snapshot, retrieved on 29 July 2026, contains 350,156 rows and 102 columns spanning 2 January 1990 to 23 July 2026. The file is updated continuously. The unit is one strike record. Multiple records from the same event are retained and linked by \texttt{EVENT\_ID} so resampling can keep them together.
+
+\subsection{Analytical population}\label{analytical-population}
+
+The population is restricted to comparable, manager-specifiable scenarios. The period begins in 2010 after a change in reporting regime and ends in 2025 because 2026 is incomplete. Records with \texttt{AIRCRAFT\ ==\ UNKNOWN} or \texttt{PERSON\ ==\ Carcass\ Found} are removed because they lack a comparable aircraft assessment. Animal size must also be known, but exact species identification is not required.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{Yrr}
+\toprule
+\textbf{Population step} & \textbf{Rows} & \textbf{Damage rate} \\
+\midrule
+Raw FAA snapshot & 350,156 & 6.31\% \\
++ Complete years 2010--2025 & 242,456 & 4.41\% \\
++ Aircraft involved & 165,109 & 6.45\% \\
++ Known animal size & 128,422 & 7.06\% \\
+\bottomrule
+\end{tabularx}
+\caption{Construction of the analytical population. Each row applies an additional restriction.}
+\label{tab:population-flow}
+\end{table}
+
+As Table~\ref{tab:population-flow} shows, the final population contains 128,422 records, including 9,072 damaging strikes. Species is named in 65.7\% of records; the remainder retain a size class. The higher damage rate after filtering reflects removal of non-comparable records, especially carcass-found observations, rather than creation of additional damage cases.
+
+\subsection{Outcome and temporal sample}\label{outcome-and-temporal-sample}
+
+The binary target \texttt{INDICATED\_DAMAGE} records whether aircraft damage was reported. It is preferred to \texttt{DAMAGE\_LEVEL}, whose coding changes sharply: among damaging strikes, the uncertain \texttt{M?} category rises from 19\% in 2010 to 84\% in 2025. A secondary target limited to substantial or destroyed aircraft has only 74 test positives and is therefore not used as a confirmatory outcome.
+
+Figure~\ref{fig:severity-drift} documents the resulting instability in the detailed severity code.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{../outputs/figures/04_severity_grade_drift.png}
+\caption{Share of recorded damage grades by incident year. The changing composition makes the detailed severity code unsuitable as a temporally stable secondary target.}
+\label{fig:severity-drift}
+\end{figure}
+
+The chronological division in Table~\ref{tab:temporal-split} uses 2010--2023 for training and 2024--2025 for testing. Damage prevalence falls from 7.34\% to 5.83\%, so test prevalence is the no-skill reference for test PR-AUC.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Partition} & \textbf{Years} & \textbf{Rows} & \textbf{Damage} & \textbf{Prevalence} & \textbf{Events} \\
+\midrule
+Training & 2010--2023 & 105,384 & 7,730 & 7.34\% & 103,335 \\
+Test & 2024--2025 & 23,038 & 1,342 & 5.83\% & 22,463 \\
+\bottomrule
+\end{tabular}
+\caption{Chronological development and test partitions.}
+\label{tab:temporal-split}
+\end{table}
+
+\subsection{Reporting and measurement limitations}\label{reporting-and-measurement-limitations}
+
+The sample remains a reporting population, not a census. FAA guidance acknowledges preferential reporting of damaging strikes and differences across airport types \autocite{faaAC32C}. Encounter fields are often incomplete, and completeness is associated with damage. Optional missing fields do not cause row exclusion; they are handled and audited in the modelling pipeline. The estimand is therefore reported aircraft damage conditional on a strike being represented in the restricted FAA reporting population, not damage among all real-world collisions.

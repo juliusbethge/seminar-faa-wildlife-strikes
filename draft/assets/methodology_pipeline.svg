@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="360" viewBox="0 0 1600 360" role="img" aria-labelledby="title desc">
+  <title id="title">Methodology pipeline</title>
+  <desc id="desc">Six-stage pipeline from population definition through locked testing on 2024 and 2025 data.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #000; stroke-width: 2.5; }
+      .step { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #000; letter-spacing: 1px; }
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 25px; font-weight: 700; fill: #000; }
+      .detail { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 400; fill: #000; }
+      .arrow { fill: none; stroke: #000; stroke-width: 2.5; marker-end: url(#arrow); }
+      .group { fill: none; stroke: #000; stroke-width: 2; stroke-dasharray: 8 7; }
+      .group-label { font-family: Arial, Helvetica, sans-serif; font-size: 17px; font-weight: 400; fill: #000; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1598" height="358" fill="#fff"/>
+
+  <rect class="group" x="285" y="32" width="1018" height="300" rx="12"/>
+  <text class="group-label" x="305" y="25">Model development: 2010-2023 only</text>
+
+  <path class="arrow" d="M 258 182 H 292"/>
+  <path class="arrow" d="M 508 182 H 542"/>
+  <path class="arrow" d="M 758 182 H 792"/>
+  <path class="arrow" d="M 1008 182 H 1042"/>
+  <path class="arrow" d="M 1258 182 H 1316"/>
+
+  <rect class="box" x="50" y="82" width="208" height="200" rx="8"/>
+  <text class="step" x="70" y="113">01</text>
+  <text class="title" x="70" y="150">Population</text>
+  <text class="detail" x="70" y="187">
+    <tspan x="70" dy="0">2010-2025</tspan>
+    <tspan x="70" dy="30">Aircraft involved</tspan>
+    <tspan x="70" dy="30">Known animal size</tspan>
+  </text>
+
+  <rect class="box" x="300" y="82" width="208" height="200" rx="8"/>
+  <text class="step" x="320" y="113">02</text>
+  <text class="title" x="320" y="150">Features</text>
+  <text class="detail" x="320" y="187">
+    <tspan x="320" dy="0">19 scenario inputs</tspan>
+    <tspan x="320" dy="30">Training-only coding</tspan>
+    <tspan x="320" dy="30">Leakage excluded</tspan>
+  </text>
+
+  <rect class="box" x="550" y="82" width="208" height="200" rx="8"/>
+  <text class="step" x="570" y="113">03</text>
+  <text class="title" x="570" y="150">Validation</text>
+  <text class="detail" x="570" y="187">
+    <tspan x="570" dy="0">5 expanding folds</tspan>
+    <tspan x="570" dy="30">Whole-year blocks</tspan>
+    <tspan x="570" dy="30">Grouped by event</tspan>
+  </text>
+
+  <rect class="box" x="800" y="82" width="208" height="200" rx="8"/>
+  <text class="step" x="820" y="113">04</text>
+  <text class="title" x="820" y="150">Comparison</text>
+  <text class="detail" x="820" y="187">
+    <tspan x="820" dy="0">Baselines + 4 families</tspan>
+    <tspan x="820" dy="30">PR-AUC + calibration</tspan>
+    <tspan x="820" dy="30">Imbalance treatments</tspan>
+  </text>
+
+  <rect class="box" x="1050" y="82" width="208" height="200" rx="8"/>
+  <text class="step" x="1070" y="113">05</text>
+  <text class="title" x="1070" y="150">Selection</text>
+  <text class="detail" x="1070" y="187">
+    <tspan x="1070" dy="0">Five locked gates</tspan>
+    <tspan x="1070" dy="30">Selected model</tspan>
+    <tspan x="1070" dy="30">Interpretable reference</tspan>
+  </text>
+
+  <rect class="box" x="1324" y="82" width="226" height="200" rx="8"/>
+  <rect x="1332" y="90" width="210" height="184" rx="5" fill="none" stroke="#000" stroke-width="1.5"/>
+  <text class="step" x="1344" y="113">06</text>
+  <text class="title" x="1344" y="150">Locked test</text>
+  <text class="detail" x="1344" y="187">
+    <tspan x="1344" dy="0">2024-2025</tspan>
+    <tspan x="1344" dy="30">Event bootstrap</tspan>
+    <tspan x="1344" dy="30">No retuning</tspan>
+  </text>
+</svg>

@@ -1,0 +1,4 @@
+role,model,pr_auc,share_of_gain
+selected,"boosting, 15 leaves",0.49427831190939764,1.0
+interpretable reference,"linear, lasso C=1",0.46679884466054,0.7262491737971972
+benchmark,Dolbeer ranking,0.39389699934853606,0.0

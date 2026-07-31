@@ -1,0 +1,38 @@
+\section{Related Work}\label{related-work}
+
+Relevant work covers species hazard rankings, multivariable prediction, and reporting validity. These streams establish the benchmark and research gap.
+
+\subsection{Species hazard rankings}\label{species-hazard-rankings}
+
+\Textcite{dolbeer2000} combined the shares of strikes causing damage, major damage, and an effect on flight into a Relative Hazard Score. \Textcite{devault2011} confirmed the importance of body mass and found multiple-animal strikes especially consequential for larger species. Their later economic-risk extension added strike frequency and already excluded carcass-only records \autocite{devault2018}. Seasonal updates and FAA guidance show that composite species rankings remain relevant \autocite{ross2025,faaAC32C}. However, they assign one historical score to a species. The benchmark here is a target-aligned species damage rate, not the complete published Relative Hazard Score.
+
+\subsection{Multivariable prediction}\label{multivariable-prediction}
+
+\Textcite{misra2022} predict FAA strike damage with six classifier families and identify size, impact height, speed, and aircraft mass as influential. The available article information does not establish chronological validation, test prevalence, PR-AUC, or calibration. \Textcite{putrada2023} use a random split and fields such as effect on flight that are unavailable ex ante. Military evidence also shows that airframe and body mass interact \autocite{pfeiffer2018}. \Textcite{powell2025} forecasts short-term strike occurrence or risk and is therefore complementary rather than a direct competitor. This study instead limits predictors to scenario inputs and evaluates later calendar years with PR-AUC and calibration.
+
+\subsection{Reporting validity}\label{reporting-validity}
+
+FAA reports are not representative of all collisions. \Textcite{wright2005} estimated that 10.7--21.0\% of known strikes entered the database. The FAA states that damaging strikes are reported preferentially and that reporting differs across airport types \autocite{faaAC32C}. A recent review also finds reporting standards misaligned with modern hazard management \autocite{parsons2025}. This study therefore restricts the reporting population and audits missingness. This improves comparability but does not remove the unknown reporting probability.
+
+\subsection{Comparison and research gap}\label{comparison-and-research-gap}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{p{2.5cm}p{2.1cm}p{3.0cm}Y}
+\toprule
+\textbf{Study} & \textbf{Target} & \textbf{Evaluation} & \textbf{Difference from this study} \\
+\midrule
+Dolbeer et al. (2000) & Species hazard & Descriptive & No scenario probability \\
+Misra et al. (2022) & Strike damage & Not verified from article information & No verified temporal, PR, or calibration test \\
+Putrada and Prabowo (2023) & Strike damage & Random split, ROC-AUC & Uses non-ex-ante fields \\
+Powell (2025) & Occurrence or risk & Later-year holdout & Different target and unit \\
+This study & Scenario damage & 2024--2025 holdout & PR-AUC, calibration, reporting audit \\
+\bottomrule
+\end{tabularx}
+\caption{Positioning of this study relative to the closest prior work.}
+\label{tab:related-comparison}
+\end{table}
+
+Table~\ref{tab:related-comparison} summarizes the closest comparisons. To the best of our knowledge, no published FAA database study combines circumstance-conditioned strike-damage probabilities with chronological evaluation, calibration, precision--recall assessment and an audit of reporting-population and missing-data artifacts.

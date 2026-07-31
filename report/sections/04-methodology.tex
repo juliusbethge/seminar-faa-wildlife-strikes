@@ -1,0 +1,83 @@
+\section{Methodology}\label{methodology}
+
+\subsection{Prediction design}\label{prediction-design}
+
+The task estimates reported aircraft damage conditional on a strike being represented in the restricted FAA reporting population. Eligible predictors describe circumstances a wildlife manager could specify before an outcome is known. Outcome descriptions, affected components, costs, downtime, and free text are excluded as leakage. \texttt{NUM\_STRUCK} and \texttt{NUM\_SEEN} are also excluded because they describe the realized collision and may depend on its investigation.
+
+The complete analysis sequence is shown in Figure~\ref{fig:methodology-pipeline}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{assets/methodology_pipeline.pdf}
+\caption{Analytical pipeline from population definition to the locked later-period evaluation.}
+\label{fig:methodology-pipeline}
+\end{figure}
+
+\subsection{Feature construction}\label{feature-construction}
+
+The model uses the 19 base predictors summarized in Table~\ref{tab:predictors}. In \texttt{SPECIES\_GROUP}, species with at least 100 training strikes retain their name, rarer species fall back to FAA taxonomic group crossed with size, and unnamed wildlife falls back to size. This preserves long-tail information while ensuring every test observation has a training-derived representation. All levels and thresholds are fixed from training data.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{p{3.0cm}Y}
+\toprule
+\textbf{Group} & \textbf{Predictors} \\
+\midrule
+Animal & \texttt{SPECIES\_GROUP}, \texttt{SIZE} \\
+Encounter & \texttt{PHASE\_OF\_FLIGHT}, \texttt{HEIGHT}, \texttt{SPEED}, \texttt{DISTANCE}, \texttt{WARNED} \\
+Timing and conditions & \texttt{INCIDENT\_MONTH}, \texttt{TIME\_OF\_DAY}, \texttt{SKY}, \texttt{PRECIP\_RAIN}, \texttt{PRECIP\_FOG}, \texttt{PRECIP\_SNOW} \\
+Aircraft & \texttt{AC\_CLASS}, \texttt{AC\_MASS}, \texttt{TYPE\_ENG}, \texttt{NUM\_ENGS} \\
+Geography & \texttt{STATE}, \texttt{FAAREGION} \\
+\bottomrule
+\end{tabularx}
+\caption{Nineteen base predictors grouped by information source.}
+\label{tab:predictors}
+\end{table}
+
+\subsection{Preprocessing and missing values}\label{preprocessing-and-missing-values}
+
+Every transformation is fitted inside its validation fold. For linear and neural models, categorical gaps become an explicit \texttt{missing} level before one-hot encoding, categories occurring fewer than 20 times are grouped. Numeric variables are median-imputed and standardized. Tree models instead receive one integer code per categorical level, code unseen levels as \texttt{-1}, pass numeric variables without scaling and retain missing values for native branch handling.
+
+Fourteen \texttt{MISSING\_} indicators test whether form completeness contributes information. Training-period damage-rate ratios classified only those for precipitation, state, and FAA region as comparatively neutral. Full and restricted indicator sets were compared. This does not eliminate reporting artifacts because trees can infer missingness from native branches even without explicit indicators.
+
+\subsection{Benchmarks and candidate models}\label{benchmarks-and-candidate-models}
+
+All approaches use identical folds. Baselines measure progressively richer information, while the four predictive families in Table~\ref{tab:candidate-models} add flexibility.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{p{2.2cm}Y}
+\toprule
+\textbf{Group} & \textbf{Configurations and purpose} \\
+\midrule
+Baselines & Prevalence, size, report-completeness count, species damage rate, smoothed species damage rate \\
+Linear & Unpenalized logistic regression, ridge, lasso, elastic net \\
+Trees & Decision tree, random forest, histogram gradient boosting \\
+Neural & Multilayer perceptrons with alternative hidden-layer structures and early stopping \\
+\bottomrule
+\end{tabularx}
+\caption{Benchmarks and predictive model families compared under identical validation folds.}
+\label{tab:candidate-models}
+\end{table}
+
+The species damage rate benchmark predicts each species' training damage rate and assigns unseen species the overall prevalence. It is related to Dolbeer's Relative Hazard Score but is not the full published score, which also includes major damage and effect on flight.
+
+\subsection{Validation and evaluation}\label{validation-and-evaluation}
+
+The 2024--2025 test set remains unopened during development. Within 2010--2023, five expanding folds train on all years preceding a complete validation year. This custom procedure keeps validation after training and preserves the seasonal cycle. Records sharing an \texttt{EVENT\_ID} remain together.
+
+PR-AUC is primary because damage is rare and precision--recall evaluation is informative under imbalance \autocite{saito2015}. Each period's prevalence is its no-skill reference. ROC-AUC assesses ranking, while Brier score, log loss, and decile calibration assess probability quality \autocite{vancalster2019}. Paired 95\% bootstrap intervals resample events rather than rows and capacity-based recall supports operational prioritization. The chronological design evaluates earlier models on later, non-overlapping data \autocite{moons2015}.
+
+\subsection{Imbalance treatment and model selection}\label{imbalance-treatment-and-model-selection}
+
+Untreated fitting is compared with class weighting, over-sampling, and under-sampling for representative linear and boosting models. Treatments are judged on PR-AUC and probability quality.
+
+Five selection gates are fixed before testing. A candidate must beat the species damage rate benchmark and remain within 10\% of the best Brier score. The highest remaining PR-AUC model becomes the accuracy candidate. Ties favor readable coefficients, then traceable splits, then feature-importance-only explanations \autocite{rudin2019}. The selected and best interpretable models are refitted on all training observations, serialized, and frozen.
+
+\subsection{Reproducibility}\label{reproducibility}
+
+The pipeline records the data fingerprint, population, folds, comparisons, and frozen estimators. Shared functions give every candidate identical observations, folds, and metrics.

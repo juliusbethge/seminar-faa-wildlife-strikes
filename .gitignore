@@ -1,0 +1,33 @@
+
+# Scratch work is not part of the deliverable
+scratch/
+
+# Local Python environment
+.venv/
+
+# Bytecode caches, written by the interpreter on import
+__pycache__/
+*.pyc
+
+# macOS folder metadata
+.DS_Store
+
+# Assistant instructions, not part of the deliverable
+CLAUDE.md
+AGENTS.md
+
+# Data should not be uploaded to GitHub
+data/
+
+# Generated LaTeX report files
+report/build/
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/*.bbl
+report/*.bcf
+report/*.blg
+report/*.run.xml
+report/*.toc
+report/*.lof
+report/*.lot
